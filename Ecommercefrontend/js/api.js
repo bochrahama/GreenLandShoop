@@ -114,6 +114,8 @@ async function apiFetch(path, options = {}) {
 // Short helpers so page code reads like a sentence.
 const api = {
     get: (path, opts = {}) => apiFetch(path, { ...opts, method: "GET" }),
+    //we use it as api.post(path, body, opts) to send a POST request to the API with the specified path,
+   //request body, and optional additional options.) 
     post: (path, body, opts = {}) => apiFetch(path, { ...opts, method: "POST", body }),
     put: (path, body, opts = {}) => apiFetch(path, { ...opts, method: "PUT", body }),
     del: (path, opts = {}) => apiFetch(path, { ...opts, method: "DELETE" }),
