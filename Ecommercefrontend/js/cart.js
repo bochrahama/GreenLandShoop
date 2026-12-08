@@ -25,7 +25,7 @@ function countItems(cart) {
 // ---- Header counter (every <i class="count"> on the page) ----------------------------------
 function setCartCount(count) {
     try { localStorage.setItem(CART_COUNT_KEY, String(count)); } catch { /* storage blocked */ }
-    $$(".count").forEach((el) => { el.textContent = count; });
+   document.querySelectorAll(".count").forEach((el) => { el.textContent = count; });
 }
 
 async function fetchCart() {
@@ -74,70 +74,23 @@ document.addEventListener("click", async (event) => {
     }
 });
 
-// ---- Adapters for the inline scripts of cart.html and product.html ---------------------------------
-// The inline code calls cartItems(await api("/api/cart")) and expects each line as
-// { id, name, price, image, quantity }. For the REST calls below, "id" is the PRODUCT id,
-// because that is what this API's PUT/DELETE /cart/items/{id} routes use.
-function cartItems(data) {
-    const list = Array.isArray(data) ? data : data?.items || [];
-    return list.map((it) => {
-        const p = it.product || it;
-        return {
-            id: it.id ?? it.productId ?? p.id,
-            name: p.name || p.title || "Product",
-            price: Number(p.price ?? it.price ?? 0),
-            image: p.image || p.imageUrl || "",
-            quantity: Number(it.quantity ?? 1),
-        };
-    });
-}
-
-onLegacy("GET", "/cart", async () => {
-    const cart = await fetchCart();
-    setCartCount(countItems(cart));
-
-    // The cart response has no picture: look them up from the (public) product list. Failure is not fatal.
-    let images = {};
-    try { images = await getProductImageMap(); } catch { /* the cart still renders, just without pictures */ }
-
-    return {
-        total: cart.total,
-        items: cart.items.map((i) => ({
-            id: i.productId, productId: i.productId, cartItemId: i.cartItemId,
-            name: i.name, price: i.unitPrice, quantity: i.quantity, image: images[i.productId] || "",
-        })),
-    };
-});
-
-// product.html: POST /api/cart { productId, quantity } -> POST /cart/items
-onLegacy("POST", "/cart", async ({ body }) => {
-    const cart = await api.post("/cart/items", { productId: Number(body.productId), quantity: Number(body.quantity) || 1 }, { auth: true });
-    // product.html bumps the counter itself right after this call, so do not touch it now;
-    // re-sync with the server a moment later instead.
-    setTimeout(refreshCartCount, 200);
-    return cart;
-});
-
-// cart.html: PUT /api/cart/{productId} { quantity } -> PUT /cart/items/{productId}
-onLegacy("PUT", "/cart/:id", ({ params, body }) =>
-    api.put(`/cart/items/${encodeURIComponent(params.id)}`, { quantity: Number(body.quantity) }, { auth: true })
-);
-
-// cart.html: DELETE /api/cart/{productId} -> DELETE /cart/items/{productId}
-onLegacy("DELETE", "/cart/:id", ({ params }) =>
-    api.del(`/cart/items/${encodeURIComponent(params.id)}`, { auth: true })
-);
-
-// ---- Start ------------------------------------------------------------------------------------------
-// Paint the cached number immediately (no flash of 0), then confirm with the server.
 function readCachedCount() {
-    try { return Number(localStorage.getItem(CART_COUNT_KEY)) || 0; } catch { return 0; }
+    return Number(localStorage.getItem(CART_COUNT_KEY)) || 0;
 }
 setCartCount(isLoggedIn() ? readCachedCount() : 0);
-onReady(() => {
-    // cart.html loads the cart itself (and updates the counter from it): do not ask twice.
-    if (currentPage() !== "cart.html") refreshCartCount();
+document.addEventListener("DOMContentLoaded", () => {
+    if (!document.getElementById("order-form")) refreshCartCount();
 });
+
+async function getProductImageMap() {
+    const products = await api.get("/products");
+    const map = {};
+    (products.items ?? products).forEach((p) => {
+        map[p.id ?? p.productId] = p.imageUrls?.[0] ?? "";
+    });
+    return map;
+}
+
 
 // ---- cart.html page: items, delivery form, place order (needs js/algeria.js) ----
 document.addEventListener("DOMContentLoaded", () => {
