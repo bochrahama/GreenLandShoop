@@ -1,7 +1,7 @@
 "use strict";
 // ---- Configuration ----------------------------------------------------------
 // [CONFIRM] Copy the https address from Properties/launchSettings.json (profile "https").
-const API_BASE = "https://localhost:7208/api";
+const API_BASE = "http://localhost:7208/api";
 // Keys used in localStorage.
 const TOKEN_KEY = "onearth_token";
 const CART_COUNT_KEY = "onearth_cart_count";
@@ -90,7 +90,7 @@ async function apiFetch(path, options = {}) {
     if (token) headers.Authorization = `Bearer ${token}`;
     let response;
     try {
-        response = await fetch(API_BASE + path, {
+        response = await fetch("http://localhost:7208/api" + path, {
             method,
             headers,
             body: body !== undefined ? JSON.stringify(body) : undefined,
