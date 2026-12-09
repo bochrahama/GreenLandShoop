@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Checkout — greenLand</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="bar">
+        <a href="index.html"><img src="images/logo/logo.png" alt="greenLand logo"><b>greenLand</b></a>
+        <nav aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="fashion.html">Fashion</a>
+            <a href="skincare.html">Skincare</a>
+            <a href="floor.html">Home Decor</a>
+        </nav>
+        <span>
+            <a href="login.html" data-guest>Login</a>
+            <a href="orders.html" data-user hidden>Orders</a>
+            <a href="#" id="logout-link" data-user hidden>Logout</a>
+            <a aria-label="Cart" href="cart.html">Cart <i class="count">0</i></a>
+            <button aria-expanded="false" aria-label="Menu" class="menu"></button>
+        </span>
+    </header>
+
+    <main>
+        <section id="checkout-root">
+            <div class="head">
+                <div><h2>Checkout</h2><p>Review your order and enter your delivery details</p></div>
+            </div>
+
+            <div id="checkout-summary"></div>
+
+            <div class="auth-card" id="checkout-form-box" hidden>
+                <div id="form-error" class="form-error" role="alert" hidden></div>
+                <form id="checkout-form" novalidate>
+                    <div class="field">
+                        <label for="fullName">Full name</label>
+                        <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="0555 12 34 56" required>
+                        <small>Algerian mobile number (05, 06 or 07)</small>
+                    </div>
+                    <div class="field">
+                        <label for="wilaya">Wilaya</label>
+                        <select id="wilaya" name="wilaya" required>
+                            <option value="">Select your wilaya</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="city">Commune</label>
+                        <select id="city" name="city" required disabled>
+                            <option value="">Select a wilaya first</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="address">Address</label>
+                        <textarea id="address" name="address" rows="2" placeholder="Street, building, landmark…" required></textarea>
+                    </div>
+                    <button class="btn" type="submit">PLACE ORDER</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <div>
+            <b>greenLand</b>
+            <p>Sustainable products inspired by nature and made to last.</p>
+        </div>
+        <small><span>© 2026 greenLand. All rights reserved.</span></small>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/algeria.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
