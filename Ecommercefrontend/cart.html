@@ -1,50 +1,97 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cart — Verdant</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="pages.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Cart —greenLand </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cart-page.css">
 </head>
 <body>
-<main><section>
-  <h2>Your cart</h2><p>Review your items before checkout.</p>
-  <div id="root"><p class="empty">Loading…</p></div>
-</section></main>
-<script src="app.js"></script>
-<script>
-async function load() {
-  const items = cartItems(await api("/api/cart"));
-  const root = $("#root");
-  $("#count").textContent = items.reduce((a, i) => a + i.quantity, 0);
-  if (!items.length) { root.innerHTML = `<p class="empty">Your cart is empty. <a href="index.html">Start shopping</a></p>`; return; }
-  const total = items.reduce((a, i) => a + i.price * i.quantity, 0);
-  root.innerHTML = `<div class="split">
-    <div class="lines">${items.map(i => `
-      <div class="line" data-id="${esc(i.id)}" data-q="${i.quantity}">
-        <figure>${img(i.image, i.name)}</figure>
-        <div><h3>${esc(i.name)}</h3><p>${money(i.price)}</p><button class="rm" data-act="rm">Remove</button></div>
-        <div class="qty"><button data-act="dec" aria-label="Less">−</button><output>${i.quantity}</output><button data-act="inc" aria-label="More">+</button></div>
-        <b>${money(i.price * i.quantity)}</b>
-      </div>`).join("")}</div>
-    <aside class="panel"><h3>Summary</h3>
-      <div class="sum"><div><span>Subtotal</span><span>${money(total)}</span></div><div><span>Shipping</span><span>Calculated at checkout</span></div><div class="total"><span>Total</span><span>${money(total)}</span></div></div>
-      <a class="btn" href="checkout.html">Checkout</a>
-    </aside></div>`;
-}
-document.addEventListener("click", async e => {
-  const act = e.target.dataset?.act; if (!act) return;
-  const row = e.target.closest(".line"), id = row.dataset.id, q = Number(row.dataset.q);
-  try {
-    if (act === "rm" || (act === "dec" && q <= 1)) await api("/api/cart/" + id, { method: "DELETE" });
-    else await api("/api/cart/" + id, { method: "PUT", body: { quantity: act === "inc" ? q + 1 : q - 1 } });
-    load();
-  } catch (err) { alert(err.message); }
-});
-load().catch(err => $("#root").innerHTML = `<p class="empty">${esc(err.message)}</p>`);
-</script>
+    <header class="bar">
+        <a href="index.html"><img src="images/logo/logo.png" alt="On Earth logo"><b>greenLand</b></a>
+        <nav aria-label="Main">
+            <a href="index.html">Home</a>
+            <a href="fashion.html">Fashion</a>
+            <a href="skincare.html">Skincare</a>
+            <a href="floor.html">Home Decor</a>
+        </nav>
+        <span>
+            <a href="login.html" data-guest>Login</a>
+            <a href="orders.html" data-user hidden>Orders</a>
+            <a href="#" id="logout-link" data-user hidden>Logout</a>
+            <a aria-label="Cart" href="cart.html">Cart <i class="count">0</i></a>
+            <button aria-expanded="false" aria-label="Menu" class="menu"> </button>
+        </span>
+    </header>
+
+    <main>
+        <div id="cart-message" class="cp-message">Loading your cart…</div>
+
+        <form id="order-form" class="cp" novalidate hidden>
+            <section class="cp-box">
+                <h2>Delivery details</h2>
+                <div id="order-error" class="cp-error" role="alert" hidden></div>
+                <div class="cp-two">
+                    <label>First name *<input name="firstName" autocomplete="given-name" required></label>
+                    <label>Last name *<input name="lastName" autocomplete="family-name" required></label>
+                </div>
+                <label>Phone number *<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0550 00 00 00" required></label>
+                <div class="cp-two">
+                    <label>Wilaya *<select name="wilaya" id="wilaya" required><option value="">Choose a wilaya</option></select></label>
+                    <label>Commune *<select name="commune" id="commune" required disabled><option value="">Choose a commune</option></select></label>
+                </div>
+                <label>Address *<input name="address" autocomplete="street-address" placeholder="Street, building, number" required></label>
+                <p class="cp-note"><b>Cash on delivery.</b> We will call you to confirm your order.</p>
+            </section>
+
+            <section class="cp-box">
+                <h2>Your order</h2>
+                <div id="cart-items"></div>
+                <div class="cp-total"><span>Total</span><b id="cart-total"></b></div>
+            </section>
+
+            <button class="cp-submit" type="submit">PLACE ORDER</button>
+        </form>
+    </main>
+
+    <footer class="foot">
+        <div>
+            <b>GREENLAND SHOP</b>
+            <p>Elevating your everyday style with sustainable, thoughtfully crafted fashion designed to inspire confidence.</p>
+        </div>
+        <nav aria-label="Shop">
+            <h4>EXPLORE</h4>
+
+            <a href="index.html">GreenLand shop</a>
+            <a href="floor.html">Floor Decor & Living</a>
+            <a href="skincare.html">Skincare</a>
+        </nav>
+        <nav aria-label="Shop">
+            <h4>SHOP</h4>
+            <a href="#products">Collection</a>
+            <a href="#products">Accessories</a>
+            <a href="#products">New Arrivals</a>
+            <a href="#products">Sale</a>
+        </nav>
+
+        <form novalidate="">
+            <h4 class="join">Join our community</h4>
+            <input name="email" type="email" placeholder="Email address" aria-label="Email address">
+            <button>Subscribe</button>
+            <output></output>
+        </form>
+        <small><span>© 2026 GreenLand Shoop. All rights reserved.</span><span>Instagram · Facebook · Twitter</span></small>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script src="js/script.js"></script>
+    <script src="js/algeria.js"></script>
+    <script src="js/cart.js"></script>
 </body>
 </html>
