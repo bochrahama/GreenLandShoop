@@ -5,17 +5,20 @@ const PLACEHOLDER_IMAGE =
     encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4.4"><rect width="4" height="4.4" fill="#e9e6dc"/></svg>');
 
 //Normalize the product data from the API to a consistent format for the frontend. The API has inconsistent field names, so we map them to a standard structure.
+// Normalize the product data from the API to a consistent format for the frontend.
+function normalizeProduct(raw) {
     const images = raw.imageUrls ?? (raw.images ? raw.images.map((i) => i.url ?? i.imageUrl) : []);
-    const stock = raw.productQuantity  ?? null;
+    const stock = raw.productQuantity ?? null;
     return {
-        id: raw.productId ,
-        name: raw.productName ,
+        id: raw.productId,
+        name: raw.productName,
         description: raw.productDescription ?? "",
-        price: Number(raw.productPrice  ?? 0),
+        price: Number(raw.productPrice ?? 0),
         stock: stock === null ? null : Number(stock),
         category: raw.categoryName ?? raw.category?.name ?? "",
         image: images[0] || raw.imageUrl || PLACEHOLDER_IMAGE,
     };
+}
 
 
 // The API has no field for BEST SELLER / NEW / SALE, so the badge reflects stock.
@@ -162,5 +165,49 @@ function initProductGrids() {
 
     configs.forEach(({ grid, config }) => loadGrid(grid, config));
 }
+// ---- Product detail page (product.html?id=7) ------------------------------------------------
+function renderProductDetail(product) {
+    const soldOut = product.stock !== null && product.stock <= 0;
+    const stockText = soldOut ? "Out of stock" : product.stock !== null ? `${product.stock} in stock` : "In stock";
+    const maxQty = product.stock !== null && product.stock > 0 ? product.stock : 99;
+    return `
+    <div>
+      <small><mark>${escapeHtml((product.category || "PRODUCT").toUpperCase())}</mark> • ${escapeHtml(stockText)}</small>
+      <h2>${escapeHtml(product.name)}</h2>
+      <p>${escapeHtml(product.description || "No description available yet.")}</p>
+      <b class="price">${formatPrice(product.price)}</b>
+      <div class="qty-row">
+        <label for="qty">Quantity</label>
+        <input id="qty" class="qty" type="number" min="1" max="${maxQty}" value="1" ${soldOut ? "disabled" : ""}>
+      </div>
+      <button class="btn" type="button" data-add-to-cart="${Number(product.id)}" data-qty-source="#qty" ${soldOut ? "disabled" : ""}>
+        ${soldOut ? "SOLD OUT" : "ADD TO CART →"}
+      </button>
+      <ul><li>Free Shipping Worldwide</li></ul>
+    </div>
+    <figure><img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}"></figure>`;
+}
+
+async function loadProductDetail() {
+    const root = document.getElementById("product-root");
+    if (!root) return;
+
+    const id = Number(new URLSearchParams(location.search).get("id"));
+    if (!Number.isInteger(id) || id <= 0) {
+        renderState(root, "error", "Missing or invalid product id.");
+        return;
+    }
+
+    renderState(root, "loading", "Loading product…");
+    try {
+        const product = normalizeProduct(await api.get(`/products/${id}`));
+        document.title = `${product.name} — greenLand`;
+        root.innerHTML = renderProductDetail(product);
+    } catch (error) {
+        renderState(root, "error", error.status === 404 ? "This product does not exist." : error.message);
+    }
+}
+
+onReady(loadProductDetail);
 
 onReady(initProductGrids);

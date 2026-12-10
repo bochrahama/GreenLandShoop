@@ -36,3 +36,14 @@ function showToast(message, kind = "info") {
     clearTimeout(showToast.timer);
     showToast.timer = setTimeout(() => toast.classList.remove("is-visible"), 3000);
 }
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+function currentPage() {
+    return location.pathname.split("/").pop() || "index.html";
+}
+
+function onReady(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
+    else fn();
+}

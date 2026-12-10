@@ -1,6 +1,6 @@
 "use strict";
 // ---- Configuration ----------------------------------------------------------
-// [CONFIRM] Copy the https address from Properties/launchSettings.json (profile "https").
+
 const API_BASE = "http://localhost:7208/api";
 // Keys used in localStorage.
 const TOKEN_KEY = "onearth_token";
