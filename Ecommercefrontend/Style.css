@@ -827,3 +827,14 @@ sr-only {
         gap: 12px;
     }
 }
+.bar .header-search input {
+    width: 200px;
+    padding: 6px 12px;
+    border-radius: 999px
+}
+
+.bar > span {
+    display: flex;
+    align-items: center;
+    gap: 16px
+}

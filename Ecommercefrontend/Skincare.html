@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,25 +13,17 @@
 </head>
 
 <body>
-
     <header class="bar">
-        <a href="skincare.html"><b>GreenLand Skincare</b></a>
-
+        <a href="fashion.html"><b>greenLand fashion</b></a>
         <nav aria-label="Main">
             <a href="index.html">Home</a>
             <a href="floor.html">Floor</a>
             <a href="fashion.html">Fashion</a>
             <a href="#products" class="sale">Sale</a>
         </nav>
-
-        <span>
-            <a aria-label="Search" href="#products">Search</a>
-            <a aria-label="Cart" href="cart.html">
-                Cart <i class="count">0</i>
-            </a>
-            <button aria-expanded="false" aria-label="Menu" class="menu">☰</button>
-        </span>
+        <span class="bar-tools"><div class="field header-search"><input id="search" type="search" placeholder="Search…" aria-label="Search products"></div><a aria-label="Cart" href="cart.html">Cart <i class="count">0</i></a><button aria-expanded="false" aria-label="Menu" class="menu">☰</button></span>
     </header>
+
 
     <main>
 
@@ -55,16 +47,6 @@
                 </div>
             </div>
 
-            <div class="toolbar">
-                <div class="field">
-                    <label class="sr-only" for="search">
-                        Search products
-                    </label>
-                    <input id="search"
-                           type="search"
-                           placeholder="Search the collection…">
-                </div>
-            </div>
 
             <div class="grid four" data-category="skincare"></div>
         </section>
@@ -147,7 +129,12 @@
     <!-- Keep the script order required by Task 16.20 -->
     <script src="script.js"></script>
     <script src="app.js"></script>
-
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
 ```
