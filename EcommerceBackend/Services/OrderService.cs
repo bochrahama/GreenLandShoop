@@ -2,8 +2,10 @@
 using EcommerceBackend.Data;
 using EcommerceBackend.Entities;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using Microsoft.AspNetCore.Components.Forms;
 namespace EcommerceBackend.Services
+
 {
     public class OrderService : IOrderService
     {
@@ -12,13 +14,6 @@ namespace EcommerceBackend.Services
         {
             _context = context;
         }
-
-        // the porpes is to create an order from the user's cart, deduct the product quantities,
-        // and save the order to the database
-        // .it works by first retrieving the user's cart from the database,
-        // then creating a new order and adding the items from the cart to the order.
-        // It also checks if there is enough stock for each product in the cart before deducting the quantities.
-        // Finally, it saves the order to the database and returns an OrderDto object representing the newly created order.
         public async Task<OrderDto> CheckoutAsync(string userId, CheckoutDto checkoutDto)
         {
             var cart = await _context.Carts
@@ -99,6 +94,32 @@ namespace EcommerceBackend.Services
                 .FirstOrDefaultAsync(o => o.UserId == userId && o.Id == orderId);
           return order != null ? MapToDto(order) : null;
         }
+        
+        public async Task<bool> UpdateStatusAsync(Guid orderId, OrderStatus newStatus)
+        {
+            var order = await _context.Orders
+                .Include(o => o.Items)
+                .ThenInclude(oi => oi.Product)
+                .FirstOrDefaultAsync(o => o.Id == orderId);
+            if (order is null) return false;
+            if (order.Status == newStatus) return true;
+            if (order.Status == OrderStatus.Cancelled)
+                throw new InvalidOperationException("A cancelled order cannot be changed.");
+
+            if (newStatus == OrderStatus.Cancelled)
+            {
+                foreach (var item in order.Items)
+                {
+                    if (item.Product is not null)
+                        item.Product.ProductQuantity = (item.Product.ProductQuantity ?? 0m) + item.Quantity;
+                }
+            }
+            order.Status = newStatus;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+       
         private static OrderDto MapToDto(Order order)
         => new OrderDto
         {
@@ -109,11 +130,39 @@ namespace EcommerceBackend.Services
             Items = order.Items.Select(oi => new OrderItemDto
             {
                 ProductId = oi.ProductId,
-                ProductName = oi.Product!.ProductName,
+                ProductName = oi.Product?.ProductName ?? "(removed product)",
                 Quantity = oi.Quantity,
                 UnitPrice = oi.UnitPrice
             }).ToList(),
             
         };
+        public async Task<IEnumerable<AdminOrderDto>> GetAllOrdersAsync()
+        {
+            var orders = await _context.Orders
+                .AsNoTracking()               
+                .Include(o => o.AppUser)     
+                .Include(o => o.Items)
+                    .ThenInclude(i => i.Product)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+
+            return orders.Select(o => new AdminOrderDto
+            {
+                OrderId = o.Id,
+                OrderDate = o.CreatedAt.UtcDateTime,
+                Status = o.Status.ToString(),
+                ShippingAddress = o.ShippingAddress,
+                TotalAmount = o.TotalAmount.ToString("0.00", CultureInfo.InvariantCulture),
+                CustomerName = o.AppUser?.FullName ?? string.Empty,
+                CustomerEmail = o.AppUser?.Email ?? string.Empty,
+                Items = o.Items.Select(i => new OrderItemDto
+                {
+                    ProductId = i.ProductId,
+                    ProductName = i.Product?.ProductName ?? "(removed product)",
+                    Quantity = i.Quantity,
+                    UnitPrice = i.UnitPrice
+                }).ToList()
+            }).ToList();
+        }
     }
 }
