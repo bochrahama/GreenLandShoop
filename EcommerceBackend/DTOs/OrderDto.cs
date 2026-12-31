@@ -8,5 +8,15 @@ namespace EcommerceBackend.DTOs
         public string Status { get; set; } = string.Empty;
         public List<OrderItemDto> Items { get; set; } = new();
         public string ShippingAddress { get; set; } = string.Empty;
+        public string TotalAmount { get; set; } = string.Empty;
+    }
+    public class AdminOrderDto : OrderDto   
+    {
+        public string CustomerName { get; set; } = string.Empty;
+        public string CustomerEmail { get; set; } = string.Empty;
+    }
+    public class UpdateOrderStatusDto                     
+    {
+        public string Status { get; set; } = string.Empty;
     }
 }

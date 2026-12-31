@@ -23,7 +23,11 @@ namespace EcommerceBackend.Services
             ProductPrice = p.ProductPrice,
             ProductQuantity = (decimal)p.ProductQuantity!,
             CategoryName = p.ProductCategory?.Name ?? string.Empty,
-            ImageUrls = p.ProductImages.Select(i => i.Url).ToList()
+            CategoryId = p.ProductCategoryId,
+            ImageUrls = p.ProductImages
+    .OrderByDescending(i => i.IsPrimary)
+    .Select(i => i.Url)
+    .ToList()
         };
         public async Task<IEnumerable<ProductDto>> GetAllAsync(string? search, int? categoryId, decimal? minPrice, decimal? maxPrice)
         {
@@ -71,28 +75,30 @@ namespace EcommerceBackend.Services
 
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
-
+            await SetPrimaryImageAsync(product.ProductId, dto.ImageUrl);
+            await _context.SaveChangesAsync();
             return MapToDto(product);
         
         }
         public async Task<bool> UpdateAsync(int id, ProductCreateDto dto)
         {
-            // find the existing product by its id by using the FindAsync method of the DbContext
             var existingProduct = await _context.Products.FindAsync(id);
             if (existingProduct == null || !existingProduct.ProductIsActive)
             {
                 return false;
             }
-            // update the existing product with the new values
-            // update the existing product with the new values
+
             existingProduct.ProductName = dto.ProductName;
             existingProduct.ProductDescription = dto.ProductDescription;
             existingProduct.ProductPrice = dto.ProductPrice;
             existingProduct.ProductQuantity = dto.ProductQuantity;
             existingProduct.ProductCategoryId = dto.ProductCategoryId;
+
+            await SetPrimaryImageAsync(id, dto.ImageUrl);   // هنا
             await _context.SaveChangesAsync();
             return true;
         }
+
         public async Task<bool> DeleteAsync(int id)
         {
             var existingProduct = await _context.Products.FindAsync(id);
@@ -100,7 +106,7 @@ namespace EcommerceBackend.Services
             {
                 return false;
             }
-            // mark the product as inactive instead of deleting it from the database
+
             existingProduct.ProductIsActive = false;
             await _context.SaveChangesAsync();
             return true;
@@ -146,6 +152,26 @@ namespace EcommerceBackend.Services
                 .ToListAsync();
 
             return products.Select(MapToDto);
+        }
+        private async Task SetPrimaryImageAsync(int productId, string? url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return;
+            url = url.Trim();
+
+            var images = await _context.ProductImages
+                .Where(i => i.ProductId == productId)
+                .ToListAsync();
+
+            var main = images.FirstOrDefault(i => i.Url == url);
+            if (main is null)
+            {
+                main = new ProductImage { ProductId = productId, Url = url };
+                _context.ProductImages.Add(main);
+                images.Add(main);
+            }
+
+            foreach (var image in images)
+                image.IsPrimary = image == main;
         }
     }
 }

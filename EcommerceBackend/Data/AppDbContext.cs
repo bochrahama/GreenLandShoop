@@ -16,6 +16,7 @@ namespace EcommerceBackend.Data
         public DbSet<AppUser> AppUsers => Set<AppUser>();
         public DbSet<Cart> Carts => Set<Cart>();
         public DbSet<CartItem> CartItems => Set<CartItem>();
+        public DbSet<ProductImage> ProductImages => Set<ProductImage>();
         protected override void OnModelCreating(ModelBuilder Builder)
         {
             base.OnModelCreating(Builder);

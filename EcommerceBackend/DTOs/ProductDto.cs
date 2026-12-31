@@ -8,7 +8,8 @@
             public decimal ProductPrice { get; set; }
             public decimal ProductQuantity { get; set; }
             public string CategoryName { get; set; } = string.Empty;
-            public List<string> ImageUrls { get; set; } = new();
+        public int CategoryId { get; set; }
+        public List<string> ImageUrls { get; set; } = new();
         }
     public class ProductCreateDto
     {
@@ -21,5 +22,7 @@ public string ProductName { get; set; } = string.Empty;
         [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue)]
         public int ProductQuantity { get; set; }
         public int ProductCategoryId { get; set; }
+        [System.ComponentModel.DataAnnotations.MaxLength(500)]
+        public string? ImageUrl { get; set; }
     }
 }

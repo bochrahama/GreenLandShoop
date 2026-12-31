@@ -127,6 +127,8 @@ namespace EcommerceBackend.Services
             OrderDate = order.CreatedAt.DateTime,
             Status = order.Status.ToString(),
             ShippingAddress = order.ShippingAddress,
+            TotalAmount = order.Items.Sum(i => i.UnitPrice * i.Quantity)
+                   .ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
             Items = order.Items.Select(oi => new OrderItemDto
             {
                 ProductId = oi.ProductId,

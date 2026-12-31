@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Admin — GreenLand Shoop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="shell">
+
+        <aside class="side" id="side" aria-label="Admin navigation">
+            <a class="brand" href="admin.html#dashboard">
+                <img src="images/logo/logo.png" alt="">
+                <span><b>GreenLand</b><small>Admin · Sell smart, grow green</small></span>
+            </a>
+
+            <div>
+                <p class="nav-label">Manage</p>
+                <nav class="nav" aria-label="Sections">
+                    <a href="#dashboard" data-view="dashboard"><span data-icon="dashboard"></span>Dashboard</a>
+                    <a href="#products" data-view="products"><span data-icon="package"></span>Products</a>
+                    <a href="#orders" data-view="orders"><span data-icon="cart"></span>Orders<i class="pill" id="nav-pending" hidden>0</i></a>
+                    <a href="#categories" data-view="categories"><span data-icon="tag"></span>Categories</a>
+                </nav>
+            </div>
+
+            <div class="side-card">
+                <h3>Your storefront</h3>
+                <p>See exactly what your customers see.</p>
+                <a href="index.html"><span data-icon="store"></span>Open store</a>
+            </div>
+
+            <div class="me">
+                <span class="avatar" id="me-avatar">A</span>
+                <span><b id="me-name">Admin</b><small>Administrator</small></span>
+                <button type="button" data-act="logout" aria-label="Log out" title="Log out"><span data-icon="logout"></span></button>
+            </div>
+        </aside>
+
+        <!-- ================= Main ================= -->
+        <div class="main">
+            <header class="top">
+                <button type="button" class="menu-btn" data-act="menu" aria-label="Open menu" aria-controls="side"><span data-icon="menu"></span></button>
+                <label class="search">
+                    <span data-icon="search"></span>
+                    <input id="search" type="search" placeholder="Search products, orders…" autocomplete="off" aria-label="Search">
+                </label>
+                <div class="top-right">
+                    <button type="button" class="icon-btn" data-act="bell" aria-label="Pending orders" title="Pending orders">
+                        <span data-icon="bell"></span><i class="dot" id="bell-count" hidden>0</i>
+                    </button>
+                    <div class="today">
+                        <span class="cal"><span data-icon="calendar"></span></span>
+                        <div><b id="today-date"></b><small>Have a productive day!</small></div>
+                    </div>
+                </div>
+            </header>
+
+            <main id="view" tabindex="-1" aria-live="polite"></main>
+            <div class="scrim" data-act="menu"></div>
+        </div>
+    </div>
+
+    <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+    <dialog id="confirm" aria-labelledby="confirm-title"></dialog>
+
+    <datalist id="known-images">
+        <option value="images/home/p1.jpg">
+        <option value="images/home/p2.jpg">
+        <option value="images/home/p3.jpg">
+        <option value="images/home/p4.jpg">
+        <option value="images/skincare/p1.jpg">
+        <option value="images/skincare/p2.jpg">
+        <option value="images/skincare/p3.jpg">
+        <option value="images/skincare/p4.jpg">
+        <option value="images/style/p1.jpg">
+        <option value="images/style/p2.jpg">
+        <option value="images/style/p3.jpg">
+        <option value="images/style/p4.jpg">
+        <option value="images/style/p5.jpg">
+        <option value="images/style/p6.jpg">
+        <option value="images/style/p7.jpg">
+        <option value="images/style/p8.jpg">
+    </datalist>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/account.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/orders.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
