@@ -7,6 +7,7 @@ namespace EcommerceBackend.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]// every action needs a logged-in user, so we can get the userId from the token  
     public class OrderController : ControllerBase
     {
         readonly IOrderService _orderService;
@@ -31,7 +32,7 @@ namespace EcommerceBackend.Controllers
         }
         [HttpGet]      
         public async Task<IActionResult> GetMyOrders() => Ok(await _orderService.GetOrderForUserAsync(GetUserId()));
-        [HttpGet("{id:int}")]
+        [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetOrderById(Guid id)
         {
             var order = await _orderService.GetOrderByIdAsync(GetUserId(), id);
