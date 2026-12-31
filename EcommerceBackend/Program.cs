@@ -99,7 +99,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(FrontendPolicy, policy =>
     {
-        policy.WithOrigins("http://localhost:63755",   "http://127.0.0.1:5500", "http://localhost:5500")
+        policy.SetIsOriginAllowed(origin =>
+                  Uri.TryCreate(origin, UriKind.Absolute, out var uri) && uri.IsLoopback)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -111,17 +112,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+// Configure the HTTP request pipeline.
 app.UseHttpsRedirection();
-// Enable CORS for the specified frontend origins
+//it's for serving static files from the wwwroot folder in your ASP.NET Core application. 
+//It allows you to serve files like images, CSS, JavaScript, and other static assets directly to clients without requiring
+// any additional processing or routing through controllers.
+app.UseDefaultFiles();  
+app.UseStaticFiles();
+//it's for enabling Cross-Origin Resource Sharing (CORS) for the application.
+// CORS is a security feature implemented by web browsers that restricts web pages from making requests to a different domain than the one that served the web page. 
+//By enabling CORS, you allow your application to accept requests from specified origins, which is particularly useful when your
+// frontend and backend are hosted on different domains or ports.
 app.UseCors(FrontendPolicy);
-// Add authentication and authorization middleware
-// authentication is about confirming who you are, while authorization is about determining what you can do.
 app.UseAuthentication();
 app.UseAuthorization();
-
-
-app.MapControllers();
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
