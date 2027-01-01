@@ -6,15 +6,16 @@ function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (ch) => map[ch]);
 }
 
-const currencyFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-function formatPrice(amount) { return currencyFormat.format(Number(amount) || 0); } // 299 -> "$299.00"
+
+function formatPrice(amount) {
+    return (Number(amount) || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " DA";
+}
 
 function formatDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    return date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
-
 // Replaces the content of a container with a loading / empty / error message.
 // kind: "loading" | "empty" | "error"
 function renderState(container, kind, message) {

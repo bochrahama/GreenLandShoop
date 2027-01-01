@@ -2,19 +2,19 @@
    1. Base
    ========================================================================== */
 :root {
-  --green: #1f4a3a;
-  --deep: #163628;
-  --ivory: #f5f2ec;
-  --paper: #fbf9f5;
-  --ink: #1d2a24;
-  --muted: #6d756f;
-  --line: #e3dfd6;
-  --gold: #d99a1c;
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Inter', system-ui, sans-serif;
-  --max: 1240px;
-  --pad: max(24px, (100% - var(--max)) / 2);
-  --ease: 0.2s ease;
+    --green: #1f4a3a;
+    --deep: #163628;
+    --ivory: #f5f2ec;
+    --paper: #fbf9f5;
+    --ink: #1d2a24;
+    --muted: #6d756f;
+    --line: #e3dfd6;
+    --gold: #d99a1c;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --max: 1240px;
+    --pad: max(24px, (100% - var(--max)) / 2);
+    --ease: 0.2s ease;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -60,10 +60,6 @@ h2 {
 }
 
 em { font-style: italic; font-weight: 400; }
-
-/* ==========================================================================
-   2. Buttons
-   ========================================================================== */
 .btn, .card button, form button {
   background: var(--green);
   color: #fff;
@@ -161,45 +157,70 @@ em { font-style: italic; font-weight: 400; }
   cursor: pointer;
 }
 
-/* ==========================================================================
-   4. Hero & section head
-   ========================================================================== */
 .hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 20px;
-  min-height: 460px;
-  padding: 80px var(--pad);
-  color: #fff;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+    min-height: 460px;
+    padding: 80px var(--pad);
+    color: #fff;
 
-  img { position: absolute; inset: 0; z-index: -2; }
+    > img {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+    }
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: rgba(22, 54, 40, 0.84);
-  }
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: rgba(22, 54, 40, 0.84);
+    }
 
-  h1 { max-width: 640px; font-size: clamp(38px, 5.2vw, 60px); }
-  p  { max-width: 520px; opacity: 0.88; }
+    h1 {
+        max-width: 640px;
+        font-size: clamp(38px, 5.2vw, 60px);
+    }
 
-  figure {
-    position: absolute;
-    right: var(--pad);
-    top: 50%;
-    transform: translateY(-50%);
-    width: clamp(220px, 30vw, 400px);
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 4px;
-  }
+    p {
+        max-width: 520px;
+        opacity: 0.88;
+    }
+
+    figure {
+        position: absolute;
+        right: var(--pad);
+        top: 50%;
+        transform: translateY(-50%);
+        width: clamp(260px, 32vw, 460px);
+        aspect-ratio: 4 / 3;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--ivory);
+        border-radius: 16px;
+
+        img {
+            height: auto;
+            background: none;
+        }
+    }
 }
+
+@media (max-width: 900px) {
+    .hero figure {
+        position: static;
+        transform: none;
+        width: min(100%, 360px);
+    }
+}
+
 
 .head {
   display: flex;
@@ -837,4 +858,76 @@ sr-only {
     display: flex;
     align-items: center;
     gap: 16px
+}
+.hero figure img {
+    animation: reveal 2s ease-out both, float 4s 2s ease-in-out infinite;
+    transition: scale 0.3s ease;
+}
+
+.hero figure:hover img {
+    scale: 1.06;
+}
+
+@keyframes reveal {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes float {
+    50% {
+        translate: 0 -12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero figure img {
+        animation: none;
+    }
+}
+.feature {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 64px;
+}
+
+    .feature > div {
+        display: block;
+    }
+
+    .feature figure {
+        width: 100%;
+        max-width: 440px;
+        justify-self: end;
+        aspect-ratio: 4 / 3;
+        border-radius: 16px;
+        animation: pulse 3s ease-in-out infinite;
+    }
+
+@keyframes pulse {
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+@media (max-width: 900px) {
+    .feature {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+        .feature figure {
+            justify-self: center;
+        }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature figure {
+        animation: none;
+    }
 }
