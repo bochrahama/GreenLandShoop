@@ -635,6 +635,7 @@
         <label>Category<select name="categoryId" required>
           ${state.categories.map((c) => `<option value="${c.id}" ${Number(c.id) === Number(p.categoryId) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
         </select></label>
+        <label>Upload pictures<input name="files" type="file" multiple accept=".jpg,.jpeg,.png,.webp"></label>
         <div class="img-row">
           <label>Image path or URL<input name="image" list="known-images" maxlength="500" value="${esc(p.image)}" placeholder="images/home/p2.jpg">
             <span class="hint">Pick one of the store images or paste a link. Leave empty for no image.</span></label>
@@ -651,10 +652,30 @@
             },
             async onSubmit(fd) {
                 const dto = productDto(fd);
-                if (editing) await api.put(`/products/${p.id}`, dto, { auth: true });
-                else await api.post("/products", dto, { auth: true });
+                let productId = p.id;
+                if (editing) {
+                    await api.put(`/products/${p.id}`, dto, { auth: true });
+                } else {
+                    const created = await api.post("/products", dto, { auth: true });
+                    productId = created.productId;
+                }
+
+                const files = fd.getAll("files").filter((f) => f.size > 0);
+                let failed = false;
+                if (files.length) {
+                    const data = new FormData();
+                    files.forEach((f) => data.append("files", f));
+                    const res = await fetch(`/api/admin/manage/${productId}/images`, {
+                        method: "POST",
+                        headers: { Authorization: `Bearer ${getToken()}` },
+                        body: data,
+                    });
+                    failed = !res.ok;
+                }
+
                 await loadAll();
-                showToast(editing ? "Product updated" : "Product added");
+                if (failed) showToast("Product saved, but the upload failed.", "error");
+                else showToast(editing ? "Product updated" : "Product added");
             },
         });
     }
