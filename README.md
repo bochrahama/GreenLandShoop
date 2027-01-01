@@ -1,7 +1,7 @@
 
 # 🌿 Green Land Shop — E-Commerce Backend API
 
-A RESTful backend for **Green Land Shop**, an online store for nature-inspired products. Built with ASP.NET Core 8, Entity Framework Core and SQL Server.
+A RESTful backend for **Green Land Shop**, an online store for nature-inspired products. Built with ASP.NET Core , Entity Framework Core and SQL Server.
 
 ## Features
 
