@@ -20,12 +20,15 @@ function normalizeCart(raw) {
 
 function countItems(cart) {
     return cart.items.reduce((sum, item) => sum + item.quantity, 0);
-}
 
-// ---- Header counter (every <i class="count"> on the page) ----------------------------------
+}
 function setCartCount(count) {
     try { localStorage.setItem(CART_COUNT_KEY, String(count)); } catch { /* storage blocked */ }
-   document.querySelectorAll(".count").forEach((el) => { el.textContent = count; });
+    document.querySelectorAll(".count").forEach((el) => { el.textContent = count; });
+    if (window.parent !== window) {
+        window.parent.document.querySelectorAll(".count")
+            .forEach((el) => { el.textContent = count; });
+    }
 }
 
 async function fetchCart() {
@@ -93,35 +96,36 @@ async function getProductImageMap() {
 
 
 // ---- cart.html page: items, delivery form, place order (needs js/algeria.js) ----
-document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("order-form");
-    if (!form) return; // this part runs only on cart.html
-    const message = document.getElementById("cart-message");
-    const list = document.getElementById("cart-items");
-    const totalBox = document.getElementById("cart-total");
-    const errorBox = document.getElementById("order-error");
-    const wilayaSelect = document.getElementById("wilaya");
-    const communeSelect = document.getElementById("commune");
-    const submit = form.querySelector(".cp-submit");
-    let images = {};
+    document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("order-form");
+        if (!form) return; // this part runs only on cart.html
+        const message = document.getElementById("cart-message");
+        const list = document.getElementById("cart-items");
+        const totalBox = document.getElementById("cart-total");
+        const errorBox = document.getElementById("order-error");
+        const wilayaSelect = document.getElementById("wilaya");
+        const communeSelect = document.getElementById("commune");
+        const submit = form.querySelector(".cp-submit");
+        let images = {};
 
-    // ---- Wilaya -> communes ----------------------------------------------
-    ALGERIA.forEach((w) => wilayaSelect.add(new Option(`${w.code} - ${w.name}`, w.code)));
+        // ---- Wilaya -> communes ----------------------------------------------
+        ALGERIA.forEach((w) => wilayaSelect.add(new Option(`${w.code} - ${w.name}`, w.code)));
 
-    wilayaSelect.addEventListener("change", () => {
-        const wilaya = ALGERIA.find((w) => w.code === wilayaSelect.value);
-        communeSelect.length = 1; // keep only "Choose a commune"
-        wilaya?.communes.forEach((name) => communeSelect.add(new Option(name, name)));
-        communeSelect.disabled = !wilaya;
-    });
+        wilayaSelect.addEventListener("change", () => {
+            const wilaya = ALGERIA.find((w) => w.code === wilayaSelect.value);
+            communeSelect.length = 1; // keep only "Choose a commune"
+            wilaya?.communes.forEach((name) => communeSelect.add(new Option(name, name)));
+            communeSelect.disabled = !wilaya;
+        });
 
-    // ---- Cart ------------------------------------------------------------
-    function showMessage(html) {
-        form.hidden = true;
-        message.hidden = false;
-        message.innerHTML = html;
-    }
-
+        // ---- Cart ------------------------------------------------------------
+        function showMessage(html) {
+            form.hidden = true;
+            message.hidden = false;
+            message.innerHTML = html;
+            message.scrollIntoView({ block: "center" });
+        }
+    
     function render(cart) {
         setCartCount(countItems(cart));
         if (!cart.items.length) {
@@ -202,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const order = await api.post("/order/checkout", body, { auth: true });
             setCartCount(0);
-            showMessage(`<b>Thank you!</b> Order #${escapeHtml(order?.id ?? "")} was received. We will call you to confirm it.<br><br><a href="orders.html">View my orders</a>`);
+            showMessage(`<b>Thank you!</b>  We will call you to confirm it.<br><br><a href="orders.html">View my orders</a>`);
         } catch (error) {
             if (error.status !== 401) showError(error.message);
             submit.disabled = false;
@@ -223,3 +227,4 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     start();
 });
+   

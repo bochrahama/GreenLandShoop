@@ -34,3 +34,6 @@
   .cp-item { grid-template-columns: 60px 1fr auto; gap: 10px; }
   .cp-item img, .cp-noimg { width: 60px; height: 60px; }
 }
+[hidden] {
+    display: none !important;
+}

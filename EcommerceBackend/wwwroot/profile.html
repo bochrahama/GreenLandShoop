@@ -24,73 +24,74 @@
 </style>
 </head
 <body>
-  <a href="index.html">Back to store</a>
-  <section class="card me">
-    <div class="avatar" id="avatar"></div>
-    <h1 id="name"></h1>
-    <div id="email"></div>
-    <div class="stats">
-      <div><b id="n-orders">–</b>Orders</div>
-      <div><b id="n-fav">–</b>Favorites</div>
-    </div>
-  </section>
-  <details class="card" open><summary>My orders</summary><div id="orders">Loading…</div></details>
-  <details class="card"><summary>My favorites</summary><div id="favs">Loading…</div></details>
-  <a class="card link" href="cart.html">My cart</a>
-  <p style="text-align:center"><button id="out" type="button">Log out</button></p>
+    <a href="index.html">Back to store</a>
+    <section class="card me">
+        <div class="avatar" id="avatar"></div>
+        <h1 id="name"></h1>
+        <div id="email"></div>
+        <div class="stats">
+            <div><b id="n-orders">–</b>Orders</div>
+            <div><b id="n-fav">–</b>Favorites</div>
+        </div>
+    </section>
+    <a class="card link" href="orders.html">My orders</a>
+    <div id="orders" hidden></div>
+    <details class="card"><summary>My favorites</summary><div id="favs">Loading…</div></details>
+    <a class="card link" href="cart.html">My cart</a>
+    <p style="text-align:center"><button id="out" type="button">Log out</button></p>
 
-<script src="js/api.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/account.js"></script>
-<script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/account.js"></script>
+    <script>
 if (requireLogin()) {
-  const $id = id => document.getElementById(id);
-    const money = n => formatPrice(n);
-  const row = (...parts) => {
-    const d = document.createElement("div");
-    d.className = "item";
-    d.append(...parts);
-    return d;
-  };
-  const text = (value, cls) => Object.assign(document.createElement("span"), { textContent: value, className: cls || "" });
+          const $id = id => document.getElementById(id);
+            const money = n => formatPrice(n);
+          const row = (...parts) => {
+            const d = document.createElement("div");
+            d.className = "item";
+            d.append(...parts);
+            return d;
+          };
+          const text = (value, cls) => Object.assign(document.createElement("span"), { textContent: value, className: cls || "" });
 
-  const name = getUserName() || "My account";
-  $id("name").textContent = name;
-  $id("avatar").textContent = name.charAt(0).toUpperCase();
-  $id("email").textContent = userEmail();
-  $id("out").onclick = () => logout();
+          const name = getUserName() || "My account";
+          $id("name").textContent = name;
+          $id("avatar").textContent = name.charAt(0).toUpperCase();
+          $id("email").textContent = userEmail();
+          $id("out").onclick = () => logout();
 
-  // My orders (change "/order" if your controller uses another route)
-  api.get("/order", { auth: true }).then(orders => {
-    $id("n-orders").textContent = orders.length;
-    $id("orders").replaceChildren(...orders.map(o => {
-      const items = o.items || [];
-      const total = items.reduce((t, i) => t + i.quantity * i.unitPrice, 0);
-      return row(
-        text(new Date(o.orderDate).toLocaleDateString("en-GB") + " · " +
-             items.map(i => i.productName + " × " + i.quantity).join(", ")),
-        text(money(total) + " · " + o.status, "end"));
-    }));
-    if (!orders.length) $id("orders").textContent = "No orders yet.";
-  }).catch(e => $id("orders").textContent = e.message);
+          // My orders (change "/order" if your controller uses another route)
+          api.get("/order", { auth: true }).then(orders => {
+            $id("n-orders").textContent = orders.length;
+            $id("orders").replaceChildren(...orders.map(o => {
+              const items = o.items || [];
+              const total = items.reduce((t, i) => t + i.quantity * i.unitPrice, 0);
+              return row(
+                text(new Date(o.orderDate).toLocaleDateString("en-GB") + " · " +
+                     items.map(i => i.productName + " × " + i.quantity).join(", ")),
+                text(money(total) + " · " + o.status, "end"));
+            }));
+            if (!orders.length) $id("orders").textContent = "No orders yet.";
+          }).catch(e => $id("orders").textContent = e.message);
 
-  api.get("/products").then(products => {
-    const ids = getFavorites();
-    const favs = products.filter(p => ids.includes(p.productId));
-    $id("n-fav").textContent = favs.length;
-    $id("favs").replaceChildren(...favs.map(p => {
-      let url = (p.imageUrls && p.imageUrls[0]) || "";
-      if (url.startsWith("/images/")) url = "" + url;
-      const img = Object.assign(document.createElement("img"), { src: url, alt: "" });
-      const link = Object.assign(document.createElement("a"), { href: "product.html?id=" + p.productId, textContent: p.productName });
-      const name = text("");
-      name.append(link);
-      return row(img, name, text(money(p.productPrice), "end"));
-    }));
-    if (!favs.length) $id("favs").textContent = "Tap the heart on a product to save it here.";
-  }).catch(e => $id("favs").textContent = e.message);
+          api.get("/products").then(products => {
+            const ids = getFavorites();
+            const favs = products.filter(p => ids.includes(p.productId));
+            $id("n-fav").textContent = favs.length;
+            $id("favs").replaceChildren(...favs.map(p => {
+              let url = (p.imageUrls && p.imageUrls[0]) || "";
+              if (url.startsWith("/images/")) url = "" + url;
+              const img = Object.assign(document.createElement("img"), { src: url, alt: "" });
+              const link = Object.assign(document.createElement("a"), { href: "product.html?id=" + p.productId, textContent: p.productName });
+              const name = text("");
+              name.append(link);
+              return row(img, name, text(money(p.productPrice), "end"));
+            }));
+            if (!favs.length) $id("favs").textContent = "Tap the heart on a product to save it here.";
+          }).catch(e => $id("favs").textContent = e.message);
 }
-</script>
+    </script>
 </body>
 </html>

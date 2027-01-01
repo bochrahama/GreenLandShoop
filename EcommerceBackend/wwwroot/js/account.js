@@ -100,3 +100,30 @@ function getFavorites() {
     new MutationObserver(paint).observe(document.documentElement, { childList: true, subtree: true });
     paint();
 })();
+// ---- Mobile header ----
+(function () {
+    const css = `
+      .menu-admin { display:none; }
+      @media (max-width:700px) {
+        header, header > div { flex-wrap:wrap; }
+        #account-area { margin-inline:4px !important; }
+        #account-area > a[href="admin.html"] { display:none !important; }
+        #account-area .menu-admin { display:block; margin-bottom:8px; color:#1f4a3a; font-weight:700; text-align:center; }
+        #account-area summary { font-size:0; list-style:none; width:32px; height:32px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; }
+        #account-area summary::-webkit-details-marker { display:none; }
+        #account-area summary::after { content:attr(data-initial); font-size:15px; color:#1f4a3a; }
+      }`;
+    document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
+
+    function tweak() {
+        const summary = document.querySelector("#account-area summary");
+        if (!summary || summary.dataset.initial) return;
+        summary.dataset.initial = summary.textContent.trim().charAt(0).toUpperCase();
+        if (getUserRoles().includes("Admin")) {
+            const link = Object.assign(document.createElement("a"), { href: "admin.html", textContent: "Admin", className: "menu-admin" });
+            document.querySelector("#account-area details > div").prepend(link);
+        }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tweak);
+    else tweak();
+})();

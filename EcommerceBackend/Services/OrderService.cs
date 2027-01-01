@@ -53,6 +53,7 @@ namespace EcommerceBackend.Services
                     totalAmount += orderItem.TotalPrice;
                 }
                 _context.Orders.Add(oder);
+                _context.RemoveRange(cart.Items);
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
                 return MapToDto(oder);
